@@ -1,1 +1,85 @@
-{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><div class="eyebrow">CONTROL CENTER / OVERVIEW</div><h1>Operations overview</h1><p>Your entire logistics network, in one place.</p></div><a class="button" href="/shipments">+ New shipment</a></div><div class="hero"><div><div class="eyebrow">CONNECTED BY DESIGN</div><h2>Move smarter.<br>Deliver better.</h2><p>Coordinate inventory, optimize routes and track deliveries across Kazakhstan.</p><a href="/routes" class="hero-link">Explore route planner →</a></div><img src="{{url_for('static',filename='network.svg')}}" alt="Illustration of connected warehouse hubs"></div><div class="metrics">{% for label,id,value,icon,desc in [('Warehouse hubs','warehouseCount',warehouses|length,'grid','Connected locations'),('Units in stock','unitCount',stock|sum(attribute='qty'),'box','Across all warehouses'),('Total shipments','shipmentCount',shipments|length,'truck','All delivery records'),('In transit','transitCount',shipments|selectattr('status','equalto','In transit')|list|length,'route','Currently on the move')] %}<article><div class="metric-top">{{label}}<span class="metric-icon"><svg><use href="{{url_for('static',filename='icons.svg')}}#{{icon}}"/></svg></span></div><strong id="{{id}}">{{value}}</strong><small>{{desc}}</small></article>{% endfor %}</div><div class="dashboard-grid"><section><div class="sectionhead"><div><h2>Inventory distribution</h2><p>Available units by warehouse</p></div><a href="/inventory">View inventory →</a></div><div id="distribution">{% for w in warehouses %}{% set qty=stock|selectattr('warehouse','equalto',w.name)|sum(attribute='qty') %}<div class="bar-row"><div>{{w.name}}<b>{{qty}} units</b></div><div class="track"><i style="width:{{100*qty/(stock|sum(attribute='qty') or 1)}}%"></i></div></div>{% endfor %}</div></section><section><div class="sectionhead"><div><h2>Recent activity</h2><p>Live operational events</p></div><span class="dot"></span></div><div id="events">{% for e in events %}<p>{{e.message}} — {{e.created}}</p>{% else %}<div class="empty">No activity yet. New operations will appear here.</div>{% endfor %}</div></section></div>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <div class="eyebrow">
+        CONTROL CENTER / OVERVIEW
+      </div>
+      <h1>Operations overview</h1>
+      <p>Your entire logistics network, in one place.</p>
+    </div>
+    <a class="button" href="/shipments">+ New shipment</a>
+  </div>
+  <div class="hero">
+    <div>
+      <div class="eyebrow">
+        CONNECTED BY DESIGN
+      </div>
+      <h2>Move smarter.<br>Deliver better.</h2>
+      <p>Coordinate inventory, optimize routes and track deliveries across Kazakhstan.</p>
+      <a href="/routes" class="hero-link">Explore route planner →</a>
+    </div>
+    <img src="{{url_for('static',filename='network.svg')}}" alt="Illustration of connected warehouse hubs">
+  </div>
+  <div class="metrics">
+    {% for label, id, value, icon, desc in [
+      ('Warehouse hubs','warehouseCount',warehouses|length,'grid','Connected locations'),
+      ('Units in stock','unitCount',stock|sum(attribute='qty'),'box','Across all warehouses'),
+      ('Total shipments','shipmentCount',shipments|length,'truck','All delivery records'),
+      ('In transit','transitCount',shipments|selectattr('status','equalto','In transit')|list|length,'route','Currently on the move'),
+    ] %}
+      <article>
+        <div class="metric-top">
+          {{label}}<span class="metric-icon">
+          <svg>
+            <use href="{{url_for('static',filename='icons.svg')}}#{{icon}}"/>
+          </svg>
+          </span>
+        </div>
+        <strong id="{{id}}">{{value}}</strong><small>{{desc}}</small>
+      </article>
+    {% endfor %}
+  </div>
+  <div class="dashboard-grid">
+    <section>
+      <div class="sectionhead">
+        <div>
+          <h2>Inventory distribution</h2>
+          <p>Available units by warehouse</p>
+        </div>
+        <a href="/inventory">View inventory →</a>
+      </div>
+      <div id="distribution">
+        {% for w in warehouses %}
+          {% set qty=stock|selectattr('warehouse','equalto',w.name)|sum(attribute='qty') %}
+          <div class="bar-row">
+            <div>
+              {{w.name}}<b>{{qty}} units</b>
+            </div>
+            <div class="track">
+              <i style="width:{{100*qty/(stock|sum(attribute='qty') or 1)}}%"></i>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+    <section>
+      <div class="sectionhead">
+        <div>
+          <h2>Recent activity</h2>
+          <p>Live operational events</p>
+        </div>
+        <span class="dot"></span>
+      </div>
+      <div id="events">
+        {% for e in events %}
+          <p>{{e.message}} — {{e.created}}</p>
+        {% else %}
+          <div class="empty">
+            No activity yet. New operations will appear here.
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  </div>
+{% endblock %}

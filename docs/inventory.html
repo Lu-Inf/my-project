@@ -1,1 +1,165 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LogiFlow | Inventory</title><link rel="stylesheet" href="static/style.css"></head><body><aside><a class="brand" href="index.html"><i class="logo">L</i><div>LogiFlow<small>LOGISTICS CLOUD</small></div></a><div class="nav-label">WORKSPACE</div><nav><a class="" href="index.html"><svg><use href="static/icons.svg#grid"/></svg>Overview</a><a class="active" href="inventory.html"><svg><use href="static/icons.svg#box"/></svg>Inventory</a><a class="" href="shipments.html"><svg><use href="static/icons.svg#truck"/></svg>Shipments</a><a class="" href="routes.html"><svg><use href="static/icons.svg#route"/></svg>Route planner</a></nav><div class="sidebar-bottom"><div class="network"><span class="dot"></span> Network operational<small>3 connected warehouse hubs</small></div><div class="profile"><b>LF</b><div>Operations team<small>Local workspace</small></div></div></div></aside><main><header><div>Workspace <span class="crumb">/</span> <b>Inventory</b></div><div id="live" class="live">● Browser demo</div></header><div class="content"><p class="notice">Interactive demo. Changes stay in this browser.</p><p id="feedback" class="notice" role="status" hidden></p><div class="pagehead"><div><div class="eyebrow">WAREHOUSE MANAGEMENT</div><h1>Warehouse & inventory</h1><p>Shared stock balances across all warehouse locations.</p></div></div><section><h2>Stock operation</h2><form action="/operation" method="post"><label>Operation<select name="kind"><option value="receive">Receive</option><option value="dispatch">Dispatch</option><option value="transfer">Transfer</option></select></label><label>Warehouse<select name="warehouse"><option value="1">Almaty Hub</option><option value="2">Astana Hub</option><option value="3">Shymkent Hub</option></select></label><label>Product<select name="product"><option value="1">Electronics</option><option value="2">Packaging</option><option value="3">Spare parts</option></select></label><label>Quantity<input name="qty" type="number" min="1" required></label><label>Target (transfer only)<select name="target"><option value="1">Almaty Hub</option><option value="2">Astana Hub</option><option value="3">Shymkent Hub</option></select></label><button>Apply operation</button></form></section><section><h2>Current inventory</h2><table><thead><tr><th>Warehouse</th><th>Product</th><th>Available units</th></tr></thead><tbody id="stock"><tr><td>Almaty Hub</td><td>Electronics</td><td>120</td></tr><tr><td>Almaty Hub</td><td>Packaging</td><td>340</td></tr><tr><td>Astana Hub</td><td>Electronics</td><td>75</td></tr><tr><td>Astana Hub</td><td>Spare parts</td><td>90</td></tr><tr><td>Shymkent Hub</td><td>Packaging</td><td>180</td></tr></tbody></table></section><footer>LogiFlow Operations Platform <span>Demo network · Kazakhstan</span></footer></div></main><script src="static/demo-data.js"></script><script src="static/demo.js"></script><script src="static/live.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LogiFlow | Inventory</title>
+    <link rel="stylesheet" href="static/style.css">
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="index.html"><i class="logo">L</i>
+      <div>
+        LogiFlow<small>LOGISTICS CLOUD</small>
+      </div>
+      </a>
+      <div class="nav-label">
+        WORKSPACE
+      </div>
+      <nav>
+
+          <a class="" href="index.html">
+          <svg>
+            <use href="static/icons.svg#grid"/>
+          </svg>
+          Overview</a>
+
+          <a class="active" href="inventory.html">
+          <svg>
+            <use href="static/icons.svg#box"/>
+          </svg>
+          Inventory</a>
+
+          <a class="" href="shipments.html">
+          <svg>
+            <use href="static/icons.svg#truck"/>
+          </svg>
+          Shipments</a>
+
+          <a class="" href="routes.html">
+          <svg>
+            <use href="static/icons.svg#route"/>
+          </svg>
+          Route planner</a>
+
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="network">
+          <span class="dot"></span> Network operational<small>3 connected warehouse hubs</small>
+        </div>
+        <div class="profile">
+          <b>LF</b>
+          <div>
+            Operations team<small>Local workspace</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          Workspace <span class="crumb">/</span> <b>Inventory</b>
+        </div>
+        <div id="live" class="live">
+          ● Browser demo
+        </div>
+      </header>
+      <div class="content"><p class="notice">Interactive demo. Changes stay in this browser.</p><p id="feedback" class="notice" role="status" hidden></p>
+
+
+  <div class="pagehead">
+    <div>
+      <div class="eyebrow">
+        WAREHOUSE MANAGEMENT
+      </div>
+      <h1>Warehouse & inventory</h1>
+      <p>Shared stock balances across all warehouse locations.</p>
+    </div>
+  </div>
+  <section>
+    <h2>Stock operation</h2>
+    <form action="/operation" method="post">
+      <label>
+        Operation
+        <select name="kind">
+          <option value="receive">Receive</option>
+          <option value="dispatch">Dispatch</option>
+          <option value="transfer">Transfer</option>
+        </select>
+      </label>
+      <label>
+        Warehouse
+        <select name="warehouse">
+
+            <option value="1">Almaty Hub</option>
+
+            <option value="2">Astana Hub</option>
+
+            <option value="3">Shymkent Hub</option>
+
+        </select>
+      </label>
+      <label>
+        Product
+        <select name="product">
+
+            <option value="1">Electronics</option>
+
+            <option value="2">Packaging</option>
+
+            <option value="3">Spare parts</option>
+
+        </select>
+      </label>
+      <label>
+        Quantity<input name="qty" type="number" min="1" required></label>
+      <label>
+        Target (transfer only)
+        <select name="target">
+
+            <option value="1">Almaty Hub</option>
+
+            <option value="2">Astana Hub</option>
+
+            <option value="3">Shymkent Hub</option>
+
+        </select>
+      </label>
+      <button>Apply operation</button>
+    </form>
+  </section>
+  <section>
+    <h2>Current inventory</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Warehouse</th><th>Product</th><th>Available units</th></tr>
+      </thead>
+      <tbody id="stock">
+
+          <tr>
+            <td>Almaty Hub</td><td>Electronics</td><td>120</td></tr>
+
+          <tr>
+            <td>Almaty Hub</td><td>Packaging</td><td>340</td></tr>
+
+          <tr>
+            <td>Astana Hub</td><td>Electronics</td><td>75</td></tr>
+
+          <tr>
+            <td>Astana Hub</td><td>Spare parts</td><td>90</td></tr>
+
+          <tr>
+            <td>Shymkent Hub</td><td>Packaging</td><td>180</td></tr>
+
+      </tbody>
+    </table>
+  </section>
+
+        <footer>
+          LogiFlow Operations Platform <span>Demo network · Kazakhstan</span></footer>
+      </div>
+    </main>
+    <script src="static/demo-data.js"></script><script src="static/demo.js"></script><script src="static/live.js"></script>
+  </body>
+</html>

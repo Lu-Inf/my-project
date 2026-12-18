@@ -38,8 +38,8 @@ def build():
                 route, km, hours = RoutePlanner(strategy).plan(a, b)
                 routes[f'{a}|{b}|{key}'] = dict(route=route, km=km, hours=hours)
     (static / 'demo-data.js').write_text(
-        'const demoSeed = ' + json.dumps(seed, ensure_ascii=False) + ';\n'
-        + 'const demoRoutes = ' + json.dumps(routes, ensure_ascii=False) + ';\n',
+        'const demoSeed = ' + json.dumps(seed, ensure_ascii=False, indent=2) + ';\n'
+        + 'const demoRoutes = ' + json.dumps(routes, ensure_ascii=False, indent=2) + ';\n',
         encoding='utf-8',
     )
     with app.test_request_context():
@@ -52,6 +52,7 @@ def build():
             html = html.replace('<div class="content">', '<div class="content"><p class="notice">Interactive demo. Changes stay in this browser.</p><p id="feedback" class="notice" role="status" hidden></p>')
             html = html.replace('<script src="static/live.js">',
                                 '<script src="static/demo-data.js"></script><script src="static/demo.js"></script><script src="static/live.js">')
+            html = '\n'.join(line.rstrip() for line in html.splitlines()) + '\n'
             (DOCS / ('index' if page == 'dashboard' else page)).with_suffix('.html').write_text(html, encoding='utf-8')
     (DOCS / '.nojekyll').touch()
 

@@ -1,1 +1,146 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LogiFlow | Shipments</title><link rel="stylesheet" href="static/style.css"></head><body><aside><a class="brand" href="index.html"><i class="logo">L</i><div>LogiFlow<small>LOGISTICS CLOUD</small></div></a><div class="nav-label">WORKSPACE</div><nav><a class="" href="index.html"><svg><use href="static/icons.svg#grid"/></svg>Overview</a><a class="" href="inventory.html"><svg><use href="static/icons.svg#box"/></svg>Inventory</a><a class="active" href="shipments.html"><svg><use href="static/icons.svg#truck"/></svg>Shipments</a><a class="" href="routes.html"><svg><use href="static/icons.svg#route"/></svg>Route planner</a></nav><div class="sidebar-bottom"><div class="network"><span class="dot"></span> Network operational<small>3 connected warehouse hubs</small></div><div class="profile"><b>LF</b><div>Operations team<small>Local workspace</small></div></div></div></aside><main><header><div>Workspace <span class="crumb">/</span> <b>Shipments</b></div><div id="live" class="live">● Browser demo</div></header><div class="content"><p class="notice">Interactive demo. Changes stay in this browser.</p><p id="feedback" class="notice" role="status" hidden></p><div class="pagehead"><div><div class="eyebrow">DELIVERY MANAGEMENT</div><h1>Shipment tracking</h1><p>Create deliveries and manage their lifecycle.</p></div></div><section><h2>New shipment</h2><form method="post" action="/shipment"><label>Origin<select name="origin"><option>Almaty</option><option>Astana</option><option>Balkhash</option><option>Shymkent</option><option>Taraz</option></select></label><label>Destination<select name="destination"><option >Almaty</option><option selected>Astana</option><option >Balkhash</option><option >Shymkent</option><option >Taraz</option></select></label><label>Optimization<select name="strategy"><option value="shortest">Shortest distance</option><option value="fastest">Fastest time</option></select></label><label>Delivery type<select name="mode"><option>Road</option><option>Air</option></select></label><button>Create shipment</button></form></section><section><h2>All shipments</h2><div id="shipments"><p>No shipments yet.</p></div></section><footer>LogiFlow Operations Platform <span>Demo network · Kazakhstan</span></footer></div></main><script src="static/demo-data.js"></script><script src="static/demo.js"></script><script src="static/live.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>LogiFlow | Shipments</title>
+    <link rel="stylesheet" href="static/style.css">
+  </head>
+  <body>
+    <aside>
+      <a class="brand" href="index.html"><i class="logo">L</i>
+      <div>
+        LogiFlow<small>LOGISTICS CLOUD</small>
+      </div>
+      </a>
+      <div class="nav-label">
+        WORKSPACE
+      </div>
+      <nav>
+
+          <a class="" href="index.html">
+          <svg>
+            <use href="static/icons.svg#grid"/>
+          </svg>
+          Overview</a>
+
+          <a class="" href="inventory.html">
+          <svg>
+            <use href="static/icons.svg#box"/>
+          </svg>
+          Inventory</a>
+
+          <a class="active" href="shipments.html">
+          <svg>
+            <use href="static/icons.svg#truck"/>
+          </svg>
+          Shipments</a>
+
+          <a class="" href="routes.html">
+          <svg>
+            <use href="static/icons.svg#route"/>
+          </svg>
+          Route planner</a>
+
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="network">
+          <span class="dot"></span> Network operational<small>3 connected warehouse hubs</small>
+        </div>
+        <div class="profile">
+          <b>LF</b>
+          <div>
+            Operations team<small>Local workspace</small>
+          </div>
+        </div>
+      </div>
+    </aside>
+    <main>
+      <header>
+        <div>
+          Workspace <span class="crumb">/</span> <b>Shipments</b>
+        </div>
+        <div id="live" class="live">
+          ● Browser demo
+        </div>
+      </header>
+      <div class="content"><p class="notice">Interactive demo. Changes stay in this browser.</p><p id="feedback" class="notice" role="status" hidden></p>
+
+
+  <div class="pagehead">
+    <div>
+      <div class="eyebrow">
+        DELIVERY MANAGEMENT
+      </div>
+      <h1>Shipment tracking</h1>
+      <p>Create deliveries and manage their lifecycle.</p>
+    </div>
+  </div>
+  <section>
+    <h2>New shipment</h2>
+    <form method="post" action="/shipment">
+      <label>
+  Origin
+  <select name="origin">
+
+      <option>Almaty</option>
+
+      <option>Astana</option>
+
+      <option>Balkhash</option>
+
+      <option>Shymkent</option>
+
+      <option>Taraz</option>
+
+  </select>
+</label>
+<label>
+  Destination
+  <select name="destination">
+
+      <option >Almaty</option>
+
+      <option selected>Astana</option>
+
+      <option >Balkhash</option>
+
+      <option >Shymkent</option>
+
+      <option >Taraz</option>
+
+  </select>
+</label>
+<label>
+  Optimization
+  <select name="strategy">
+    <option value="shortest">Shortest distance</option>
+    <option value="fastest">Fastest time</option>
+  </select>
+</label>
+      <label>
+        Delivery type
+        <select name="mode">
+          <option>Road</option>
+          <option>Air</option>
+        </select>
+      </label>
+      <button>Create shipment</button>
+    </form>
+  </section>
+  <section>
+    <h2>All shipments</h2>
+    <div id="shipments">
+
+        <p>No shipments yet.</p>
+
+    </div>
+  </section>
+
+        <footer>
+          LogiFlow Operations Platform <span>Demo network · Kazakhstan</span></footer>
+      </div>
+    </main>
+    <script src="static/demo-data.js"></script><script src="static/demo.js"></script><script src="static/live.js"></script>
+  </body>
+</html>

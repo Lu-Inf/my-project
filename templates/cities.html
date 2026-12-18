@@ -1,1 +1,23 @@
-<label>Origin<select name="origin">{% for city in cities %}<option>{{city}}</option>{% endfor %}</select></label><label>Destination<select name="destination">{% for city in cities %}<option {{'selected' if city=='Astana' else ''}}>{{city}}</option>{% endfor %}</select></label><label>Optimization<select name="strategy"><option value="shortest">Shortest distance</option><option value="fastest">Fastest time</option></select></label>
+<label>
+  Origin
+  <select name="origin">
+    {% for city in cities %}
+      <option>{{city}}</option>
+    {% endfor %}
+  </select>
+</label>
+<label>
+  Destination
+  <select name="destination">
+    {% for city in cities %}
+      <option {{'selected' if city=='Astana' else ''}}>{{city}}</option>
+    {% endfor %}
+  </select>
+</label>
+<label>
+  Optimization
+  <select name="strategy">
+    <option value="shortest">Shortest distance</option>
+    <option value="fastest">Fastest time</option>
+  </select>
+</label>

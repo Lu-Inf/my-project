@@ -1,1 +1,45 @@
-{% extends 'base.html' %}{% block content %}<div class="pagehead"><div><div class="eyebrow">DELIVERY MANAGEMENT</div><h1>Shipment tracking</h1><p>Create deliveries and manage their lifecycle.</p></div></div><section><h2>New shipment</h2><form method="post" action="/shipment">{% include 'cities.html' %}<label>Delivery type<select name="mode"><option>Road</option><option>Air</option></select></label><button>Create shipment</button></form></section><section><h2>All shipments</h2><div id="shipments">{% for s in shipments %}<article><h3>#{{s.id}} · {{s.origin}} → {{s.destination}}</h3><p>{{s.route}} · {{s.mode}} · {{s.km}} km · {{s.hours}} h (demo estimate)</p><p>{{s.status}} · ${{s.cost}}</p>{% if s.status!='Delivered' %}<form action="/advance/{{s.id}}" method="post"><button>Next status</button></form>{% endif %}</article>{% else %}<p>No shipments yet.</p>{% endfor %}</div></section>{% endblock %}
+{% extends 'base.html' %}
+{% block content %}
+  <div class="pagehead">
+    <div>
+      <div class="eyebrow">
+        DELIVERY MANAGEMENT
+      </div>
+      <h1>Shipment tracking</h1>
+      <p>Create deliveries and manage their lifecycle.</p>
+    </div>
+  </div>
+  <section>
+    <h2>New shipment</h2>
+    <form method="post" action="/shipment">
+      {% include 'cities.html' %}
+      <label>
+        Delivery type
+        <select name="mode">
+          <option>Road</option>
+          <option>Air</option>
+        </select>
+      </label>
+      <button>Create shipment</button>
+    </form>
+  </section>
+  <section>
+    <h2>All shipments</h2>
+    <div id="shipments">
+      {% for s in shipments %}
+        <article>
+          <h3>#{{s.id}} · {{s.origin}} → {{s.destination}}</h3>
+          <p>{{s.route}} · {{s.mode}} · {{s.km}} km · {{s.hours}} h (demo estimate)</p>
+          <p>{{s.status}} · ${{s.cost}}</p>
+          {% if s.status!='Delivered' %}
+            <form action="/advance/{{s.id}}" method="post">
+              <button>Next status</button>
+            </form>
+          {% endif %}
+        </article>
+      {% else %}
+        <p>No shipments yet.</p>
+      {% endfor %}
+    </div>
+  </section>
+{% endblock %}

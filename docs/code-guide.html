@@ -5,79 +5,139 @@
 <meta name="theme-color" content="#0b1020">
 <title>LogiFlow — разбор архитектуры проекта</title>
 <style>
-:root{--bg:#090e1c;--panel:#111a2d;--panel2:#162239;--line:#263550;--text:#edf3ff;--muted:#9aabc5;--cyan:#69e0d0;--blue:#83a8ff;--violet:#b69aff;--gold:#f4c879;--green:#8be0ad}
-*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1b3150 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}.progress{position:fixed;z-index:10;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}.top{position:sticky;top:0;z-index:9;backdrop-filter:blur(18px);background:#090e1cbb;border-bottom:1px solid #26355099}.nav{max-width:1180px;margin:auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--cyan)}.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.navlinks a:hover{color:var(--cyan)}.wrap{max-width:1100px;margin:auto;padding:0 24px}.hero{min-height:78vh;display:grid;align-content:center;padding:90px 0 70px;position:relative}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(46px,8vw,88px);line-height:.99;letter-spacing:-.065em;max-width:850px;margin:22px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.lead{font-size:clamp(17px,2vw,21px);color:var(--muted);max-width:690px}.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--muted);font-size:12px}.orb{position:absolute;width:300px;height:300px;border-radius:50%;right:4%;top:25%;background:radial-gradient(circle,#69e0d022,transparent 68%);filter:blur(4px);pointer-events:none}.section{padding:78px 0;border-top:1px solid #26355088}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}.kicker{color:var(--cyan);font-size:12px;letter-spacing:.17em;text-transform:uppercase;font-weight:800}.section h2{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{grid-column:span 4;background:linear-gradient(145deg,#17243b,#10182a);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .25s,border-color .25s;}.card:hover{transform:translateY(-5px);border-color:#69e0d077}.card.wide{grid-column:span 6}.card.full{grid-column:1/-1}.number{font-size:12px;color:var(--cyan);letter-spacing:.14em}.card h3{margin:9px 0;font-size:20px}.card p{margin:0;color:var(--muted);font-size:14px}.flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:22px 0}.node{border:1px solid var(--line);background:#17243b;padding:12px 15px;border-radius:12px;font-size:13px}.arrow{color:var(--cyan)}.codebox{background:#080d18;border:1px solid #293956;border-radius:14px;overflow:hidden;margin:15px 0 10px}.codehead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#111b2d;color:var(--muted);font-size:12px}.codehead button{border:1px solid var(--line);background:transparent;color:var(--cyan);padding:4px 9px;border-radius:7px;cursor:pointer}.codebox pre{margin:0;padding:17px;overflow:auto;color:#d7e4fa;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.explain{color:var(--muted);font-size:14px}.tag{display:inline-block;border-radius:6px;background:#69e0d015;color:var(--cyan);padding:2px 7px;font-size:11px;margin:3px 4px 3px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:transparent;color:var(--muted);cursor:pointer}.tab[aria-selected=true]{background:#69e0d018;border-color:var(--cyan);color:var(--cyan)}.tabpane{display:none}.tabpane.active{display:block;animation:fade .35s ease}.timeline{border-left:1px solid #38506e;margin:25px 0 0 8px;padding-left:25px}.step{position:relative;padding:0 0 26px}.step:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--cyan);left:-31px;top:8px;box-shadow:0 0 16px #69e0d088}.step h3{margin:0 0 5px}.step p{margin:0;color:var(--muted)}.callout{border:1px solid #69e0d044;background:#69e0d00b;border-radius:16px;padding:20px}.footer{padding:45px 0 65px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.visible{opacity:1;transform:none}.small{font-size:12px;color:var(--muted)}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:760px){.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:12px}.hero{min-height:65vh;padding:70px 0}.card,.card.wide{grid-column:1/-1}.section-head{display:block}.orb{right:-30%;top:30%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 
-/* LogiFlow dashboard shell: match the main application's layout and components */
-:root{--bg:#f4f6fa;--panel:#fff;--panel2:#f7f9fd;--line:#e4e9f1;--text:#18243a;--muted:#68758b;--cyan:#5272ff;--blue:#365be8;--violet:#829aff;--gold:#d69b35;--green:#159b75}
-html{scroll-padding-top:88px}
-body{background:var(--bg);color:var(--text);font:14px/1.5 'Segoe UI',Arial,sans-serif}
-a{color:var(--blue)}
-.progress{left:245px;width:calc(100% - 245px);background:linear-gradient(90deg,#4567ed,#829aff)}
-.top{position:fixed;inset:0 auto 0 0;width:245px;height:100vh;overflow-y:auto;background:#111c32;border:0;border-right:1px solid #34415b;box-shadow:none;backdrop-filter:none;z-index:20}
-.nav{max-width:none;height:100%;padding:28px 18px;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0}
-.brand{display:flex;color:#fff;font-size:24px;letter-spacing:-1px;padding:0 10px 42px}
-.brand span{color:#91aaff}
-.navlinks{display:grid;gap:6px;flex-wrap:nowrap;font-size:13px;color:#aebbd2}
-.navlinks a{display:flex;align-items:center;padding:13px;border-radius:9px;color:#aebbd2;font-weight:600;transition:background .2s,color .2s}
-.navlinks a:hover,.navlinks a:focus-visible{background:#293d70;color:#fff}
-.wrap{max-width:none;margin-left:245px;padding:0 32px;max-width:1500px}
-.hero{min-height:240px;display:flex;align-items:center;justify-content:flex-start;align-content:center;margin:30px 0 24px;padding:30px 36px;border-radius:16px;background:linear-gradient(120deg,#172a55,#294eb0);color:#fff;overflow:hidden}
+/* LogiFlow application shell — aligned with templates/base.html and static/style.css */
+:root{
+ --bg:#f4f6fa;--panel:#fff;--panel2:#f7f9fd;--line:#e4e9f1;
+ --text:#18243a;--muted:#68758b;--cyan:#5272ff;--blue:#365be8;
+ --violet:#829aff;--gold:#d69b35;--green:#159b75;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 'Segoe UI',Arial,sans-serif}
+a{color:var(--blue);text-decoration:none}
+button{font:inherit}
+.progress{position:fixed;z-index:30;top:0;left:245px;height:3px;width:calc(100% - 245px);background:linear-gradient(90deg,#4567ed,#829aff)}
+.sidebar{position:fixed;inset:0 auto 0 0;width:245px;background:#111c32;color:#c1cce0;padding:28px 18px;display:flex;flex-direction:column;z-index:20;border-right:1px solid #34415b}
+.brand{display:flex;align-items:center;gap:12px;color:#fff;font-size:24px;font-weight:750;letter-spacing:-1px;padding:0 10px 42px}
+.brand:hover{color:#fff}
+.brand .logo{font-style:normal;background:#5272ff;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;font-size:27px;box-shadow:0 4px 16px #5272ff55;flex-shrink:0}
+.brand small,.profile small,.network small{display:block;font-size:10px;letter-spacing:1px;color:#91a1bd;font-weight:500}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#8291ab;padding:0 12px 12px}
+.navlinks{display:grid;gap:6px;font-size:13px;color:#aebbd2}
+.navlinks a{display:flex;align-items:center;gap:13px;padding:13px;color:#aebbd2;border-radius:9px;font-weight:600;transition:background .2s,color .2s}
+.navlinks a:hover,.navlinks a:focus-visible,.navlinks a.active{background:#293d70;color:#fff}
+.navlinks a.active{box-shadow:inset 3px 0 #7590ff}
+.nav-icon{width:20px;height:20px;display:grid;place-items:center;border:1px solid #627392;border-radius:6px;font-size:11px;line-height:1;color:#c1cce0;flex-shrink:0}
+.sidebar-bottom{margin-top:auto}
+.network{padding:16px 12px;border:1px solid #34415b;border-radius:12px;font-size:12px}
+.network small{margin:6px 0 0 13px;letter-spacing:0}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#24bf91;box-shadow:0 0 0 4px #24bf911c;margin-right:5px}
+.profile{display:flex;align-items:center;gap:10px;padding:22px 8px 0;font-size:12px;color:#e4eaf5}
+.profile>b{display:grid;place-items:center;background:#334565;color:#fff;width:35px;height:35px;border-radius:50%}
+.app-main{margin-left:245px;min-height:100vh}
+.app-header{height:69px;background:#fff;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 32px;color:var(--muted);position:sticky;top:0;z-index:10}
+.app-header b{color:var(--text)}
+.crumb{padding:0 10px;color:#b0bbce}
+.live{color:#087f61;background:#e6f8f0;padding:6px 12px;border-radius:20px;font-size:12px;font-weight:650}
+.wrap{max-width:1500px;margin:0 auto;padding:30px 32px}
+.hero{min-height:240px;display:flex;align-items:center;justify-content:flex-start;align-content:center;margin:0 0 24px;padding:30px 36px;border-radius:16px;background:linear-gradient(120deg,#172a55,#294eb0);color:#fff;overflow:hidden;position:relative}
 .hero .eyebrow{color:#a3bbff}
 .hero h1{max-width:650px;color:#fff;font-size:clamp(38px,5vw,58px);line-height:1.05;letter-spacing:-.055em;margin:12px 0}
 .hero h1 em{color:#a9bcff}
 .lead{color:#c7d5f6;font-size:16px;max-width:620px}
-.hero-meta{margin-top:20px}
-.hero-meta .pill{background:#ffffff12;border-color:#ffffff30;color:#e0e8ff}
-.orb{right:4%;top:12%;background:radial-gradient(circle,#829aff44,transparent 68%)}
+.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px}
+.hero-meta .pill{background:#ffffff12;border:1px solid #ffffff30;color:#e0e8ff;border-radius:20px;padding:7px 13px;font-size:12px}
+.orb{position:absolute;width:300px;height:300px;border-radius:50%;right:4%;top:12%;background:radial-gradient(circle,#829aff44,transparent 68%);filter:blur(4px);pointer-events:none}
 .section{padding:24px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 3px 12px #18243a05;margin:0 0 20px}
-.section-head{margin-bottom:24px}
-.section h2{color:#18243a;font-size:22px;letter-spacing:-.5px}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:24px}
+.section h2{color:#18243a;font-size:22px;line-height:1.2;letter-spacing:-.5px;margin:10px 0}
 .kicker,.eyebrow,.number{color:#5272ff}
+.kicker{font-size:10px;letter-spacing:1.6px;text-transform:uppercase;font-weight:750}
 .muted,.explain,.card p,.step p{color:#68758b}
-.grid{gap:16px}
-.card{background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px #18243a05;border-radius:12px;padding:19px;transition:transform .25s,border-color .25s,box-shadow .25s}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}
+.card{grid-column:span 4;background:#fff;border:1px solid var(--line);box-shadow:0 3px 12px #18243a05;border-radius:12px;padding:19px;transition:transform .25s,border-color .25s,box-shadow .25s}
 .card:hover{transform:translateY(-4px);border-color:#aabaff;box-shadow:0 10px 24px #365be81a}
-.card h3{color:#18243a;font-size:16px}
-.tag{background:#edf1ff;color:#365be8}
-.flow .node{background:#f7f9fd;border:1px solid #dce3ee;color:#33425e;box-shadow:none}
+.card.wide{grid-column:span 6}
+.card.full{grid-column:1/-1}
+.card h3{color:#18243a;font-size:16px;margin:9px 0}
+.card p{font-size:13px;line-height:1.6}
+.tag{display:inline-block;border-radius:6px;background:#edf1ff;color:#365be8;padding:2px 7px;font-size:11px;margin:3px 4px 3px 0}
+.flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:22px 0}
+.flow .node{border:1px solid #dce3ee;background:#f7f9fd;color:#33425e;padding:12px 15px;border-radius:9px;font-size:13px}
 .arrow{color:#5272ff}
-.codebox{background:#111c32;border:1px solid #293956;box-shadow:0 5px 18px #18243a12;border-radius:12px}
-.codehead{background:#1b2a47;color:#c1cce0}
-.codehead button{border-color:#50648a;color:#aebfff}
-.codebox pre{color:#e3ebff}
-.tabs{gap:7px}
-.tab{border:1px solid #dce3ee;border-radius:8px;background:#f7f9fd;color:#68758b;padding:9px 13px;transition:background .2s,border-color .2s,color .2s}
+.codebox{background:#111c32;border:1px solid #293956;box-shadow:0 5px 18px #18243a12;border-radius:12px;overflow:hidden;margin:15px 0 10px}
+.codehead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#1b2a47;color:#c1cce0;font-size:12px}
+.codehead button{border:1px solid #50648a;background:transparent;color:#aebfff;padding:4px 9px;border-radius:7px;cursor:pointer}
+.codebox pre{margin:0;padding:17px;overflow:auto;color:#e3ebff;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}
+.explain{font-size:13px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:20px 0}
+.tab{border:1px solid #dce3ee;border-radius:8px;background:#f7f9fd;color:#68758b;padding:9px 13px;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
 .tab[aria-selected=true]{background:#edf1ff;border-color:#5272ff;color:#365be8}
-.callout{border:1px solid #dce5ff;background:#edf2ff;color:#3656a5;border-radius:10px;box-shadow:none}
-.timeline{border-left-color:#c8d4ed}
-.step:before{background:#5272ff;box-shadow:0 0 0 4px #5272ff20}
-.footer{border-top-color:var(--line);color:#68758b}
-.small{color:#8793a6}
-@media(max-width:1050px){.wrap{padding:0 22px}.section{padding:20px}}
+.tabpane{display:none}
+.tabpane.active{display:block;animation:fade .35s ease}
+.timeline{border-left:1px solid #c8d4ed;margin:25px 0 0 8px;padding-left:25px}
+.step{position:relative;padding:0 0 26px}
+.step:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:#5272ff;left:-31px;top:8px;box-shadow:0 0 0 4px #5272ff20}
+.step h3{margin:0 0 5px}
+.step p{margin:0}
+.callout{border:1px solid #dce5ff;background:#edf2ff;color:#3656a5;border-radius:10px;padding:20px;box-shadow:none}
+.footer{padding:18px 0;color:#68758b;font-size:11px;border-top:1px solid var(--line);margin-top:24px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:none}
+.small{font-size:12px;color:#8793a6}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media(max-width:1050px){.wrap{padding:24px 22px}.section{padding:20px}.metrics{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:760px){
  .progress{left:0;width:100%}
- .top{position:sticky;inset:0 0 auto;width:100%;height:auto;overflow:visible}
- .nav{height:auto;padding:14px;gap:12px}
- .brand{font-size:20px;padding:0}
+ .sidebar{position:sticky;inset:0 0 auto;width:100%;height:auto;padding:14px;z-index:20}
+ .brand{font-size:20px;padding:0 0 12px}
+ .brand .logo{width:34px;height:34px;font-size:22px}
+ .nav-label,.sidebar-bottom{display:none}
  .navlinks{display:flex;overflow-x:auto;gap:6px;white-space:nowrap}
- .navlinks a{padding:9px 10px;font-size:12px}
- .wrap{margin:0;padding:0 14px}
- .hero{min-height:0;margin:18px 0;padding:24px;display:block}
+ .navlinks a{padding:10px;font-size:12px;gap:8px}
+ .nav-icon{display:none}
+ .app-main{margin:0}
+ .app-header{position:static;padding:0 16px;height:52px}
+ .wrap{padding:20px 14px}
+ .hero{min-height:0;margin:0 0 18px;padding:24px;display:block}
  .hero h1{font-size:clamp(38px,11vw,54px)}
  .section{padding:16px}
  .card,.card.wide{grid-column:1/-1}
  .section-head{display:block}
  .orb{right:-30%;top:20%}
+ .footer{display:block}
 }
-@media(prefers-reduced-motion:reduce){.progress{transition:none}}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation:none!important;transition:none!important}
+ .reveal{opacity:1;transform:none}
+}
 
 </style>
 </head>
 <body>
 <div class="progress" id="progress"></div>
-<header class="top"><nav class="nav"><a class="brand" href="#top">LOGI<span>FLOW</span> / CODE GUIDE</a><div class="navlinks"><a href="#overview">Проект</a><a href="#architecture">Архитектура</a><a href="#patterns">Паттерны</a><a href="#flow">Сценарий</a><a href="#defense">Защита</a><a href="#conclusion">Итог</a></div></nav></header>
-<main id="top" class="wrap">
+<aside class="sidebar">
+<a class="brand" href="#top"><i class="logo">L</i><div>LogiFlow<small>LOGISTICS CLOUD</small></div></a>
+<div class="nav-label">WORKSPACE</div>
+<nav class="navlinks" aria-label="Навигация по руководству">
+<a href="#overview"><span class="nav-icon">01</span>Проект</a>
+<a href="#architecture"><span class="nav-icon">02</span>Архитектура</a>
+<a href="#patterns" class="active"><span class="nav-icon">03</span>Паттерны</a>
+<a href="#scenarios"><span class="nav-icon">04</span>Сценарии</a>
+<a href="#testing"><span class="nav-icon">05</span>Тестирование</a>
+<a href="#defense"><span class="nav-icon">06</span>Защита</a>
+<a href="#conclusion"><span class="nav-icon">07</span>Итог</a>
+</nav>
+<div class="sidebar-bottom">
+<div class="network"><span class="dot"></span> Guide available<small>7 design patterns explained</small></div>
+<div class="profile"><b>LF</b><div>Code guide<small>Project documentation</small></div></div>
+</div>
+</aside>
+<main class="app-main">
+<header class="app-header"><div>Workspace <span class="crumb">/</span> <b>Code guide</b></div><div class="live">● Local guide</div></header>
+<div id="top" class="wrap">
 <section class="hero">
 <div class="orb"></div><div class="eyebrow">Software design patterns · project walkthrough</div>
 <h1>Как устроен<br><em>LogiFlow</em></h1>
@@ -367,7 +427,9 @@ def route():
 <p class="muted" style="margin-top:25px">Итог: LogiFlow показывает, как паттерны проектирования помогают разделять обязанности между компонентами и делать код понятнее для сопровождения.</p>
 </section>
 <footer class="footer">LOGIFLOW / SOFTWARE DESIGN PATTERNS<br><span class="small">Учебный материал по исходному коду репозитория Lu-Inf/my-project · Ветка main</span></footer>
+</div>
 </main>
+
 <script>
 const progress=document.getElementById('progress');
 function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%'}

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>LogiFlow — разбор архитектуры проекта</title>
+<style>
+:root{--bg:#090e1c;--panel:#111a2d;--panel2:#162239;--line:#263550;--text:#edf3ff;--muted:#9aabc5;--cyan:#69e0d0;--blue:#83a8ff;--violet:#b69aff;--gold:#f4c879;--green:#8be0ad}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:radial-gradient(ellipse at 75% 0%,#1b3150 0,transparent 36%),var(--bg);color:var(--text);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif}a{color:inherit;text-decoration:none}button{font:inherit}.progress{position:fixed;z-index:10;top:0;left:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--violet));width:0}.top{position:sticky;top:0;z-index:9;backdrop-filter:blur(18px);background:#090e1cbb;border-bottom:1px solid #26355099}.nav{max-width:1180px;margin:auto;padding:13px 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{font-weight:800;letter-spacing:.08em}.brand span{color:var(--cyan)}.navlinks{display:flex;gap:18px;flex-wrap:wrap;font-size:13px;color:var(--muted)}.navlinks a:hover{color:var(--cyan)}.wrap{max-width:1100px;margin:auto;padding:0 24px}.hero{min-height:78vh;display:grid;align-content:center;padding:90px 0 70px;position:relative}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:800}.hero h1{font-size:clamp(46px,8vw,88px);line-height:.99;letter-spacing:-.065em;max-width:850px;margin:22px 0}.hero h1 em{font-style:normal;color:var(--cyan)}.lead{font-size:clamp(17px,2vw,21px);color:var(--muted);max-width:690px}.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.pill{border:1px solid var(--line);border-radius:999px;padding:7px 13px;color:var(--muted);font-size:12px}.orb{position:absolute;width:300px;height:300px;border-radius:50%;right:4%;top:25%;background:radial-gradient(circle,#69e0d022,transparent 68%);filter:blur(4px);pointer-events:none}.section{padding:78px 0;border-top:1px solid #26355088}.section-head{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:30px}.kicker{color:var(--cyan);font-size:12px;letter-spacing:.17em;text-transform:uppercase;font-weight:800}.section h2{font-size:clamp(30px,5vw,48px);line-height:1.08;letter-spacing:-.04em;margin:10px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:15px}.card{grid-column:span 4;background:linear-gradient(145deg,#17243b,#10182a);border:1px solid var(--line);border-radius:18px;padding:22px;transition:transform .25s,border-color .25s;}.card:hover{transform:translateY(-5px);border-color:#69e0d077}.card.wide{grid-column:span 6}.card.full{grid-column:1/-1}.number{font-size:12px;color:var(--cyan);letter-spacing:.14em}.card h3{margin:9px 0;font-size:20px}.card p{margin:0;color:var(--muted);font-size:14px}.flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:22px 0}.node{border:1px solid var(--line);background:#17243b;padding:12px 15px;border-radius:12px;font-size:13px}.arrow{color:var(--cyan)}.codebox{background:#080d18;border:1px solid #293956;border-radius:14px;overflow:hidden;margin:15px 0 10px}.codehead{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:#111b2d;color:var(--muted);font-size:12px}.codehead button{border:1px solid var(--line);background:transparent;color:var(--cyan);padding:4px 9px;border-radius:7px;cursor:pointer}.codebox pre{margin:0;padding:17px;overflow:auto;color:#d7e4fa;font:13px/1.7 ui-monospace,SFMono-Regular,Consolas,monospace;white-space:pre}.explain{color:var(--muted);font-size:14px}.tag{display:inline-block;border-radius:6px;background:#69e0d015;color:var(--cyan);padding:2px 7px;font-size:11px;margin:3px 4px 3px 0}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.tab{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:transparent;color:var(--muted);cursor:pointer}.tab[aria-selected=true]{background:#69e0d018;border-color:var(--cyan);color:var(--cyan)}.tabpane{display:none}.tabpane.active{display:block;animation:fade .35s ease}.timeline{border-left:1px solid #38506e;margin:25px 0 0 8px;padding-left:25px}.step{position:relative;padding:0 0 26px}.step:before{content:"";position:absolute;width:10px;height:10px;border-radius:50%;background:var(--cyan);left:-31px;top:8px;box-shadow:0 0 16px #69e0d088}.step h3{margin:0 0 5px}.step p{margin:0;color:var(--muted)}.callout{border:1px solid #69e0d044;background:#69e0d00b;border-radius:16px;padding:20px}.footer{padding:45px 0 65px;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}.reveal{opacity:0;transform:translateY(18px);transition:opacity .7s,transform .7s}.reveal.visible{opacity:1;transform:none}.small{font-size:12px;color:var(--muted)}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@media(max-width:760px){.nav{align-items:flex-start;flex-direction:column}.navlinks{gap:12px}.hero{min-height:65vh;padding:70px 0}.card,.card.wide{grid-column:1/-1}.section-head{display:block}.orb{right:-30%;top:30%}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+<header class="top"><nav class="nav"><a class="brand" href="#top">LOGI<span>FLOW</span> / CODE GUIDE</a><div class="navlinks"><a href="#overview">Проект</a><a href="#architecture">Архитектура</a><a href="#patterns">Паттерны</a><a href="#flow">Сценарий</a><a href="#conclusion">Итог</a></div></nav></header>
+<main id="top" class="wrap">
+<section class="hero">
+<div class="orb"></div><div class="eyebrow">Software design patterns · project walkthrough</div>
+<h1>Как устроен<br><em>LogiFlow</em></h1>
+<p class="lead">Интерактивный разбор учебного проекта по управлению логистикой: от структуры Flask-приложения до паттернов, которые отвечают за склад, маршруты и доставку.</p>
+<div class="hero-meta"><span class="pill">Python · Flask</span><span class="pill">SQLite</span><span class="pill">7 паттернов в коде</span><span class="pill">Учебная демонстрация</span></div>
+</section>
+<section class="section reveal" id="overview">
+<div class="section-head"><div><div class="kicker">01 / Контекст</div><h2>Что делает приложение</h2></div><p class="muted">Одна система — несколько логистических задач.</p></div>
+<div class="grid">
+<article class="card"><div class="number">01 — INVENTORY</div><h3>Складской учёт</h3><p>Хранит склады, товары и остатки. Поддерживает поступление, списание и перемещение товаров между складами.</p></article>
+<article class="card"><div class="number">02 — SHIPMENTS</div><h3>Отправления</h3><p>Создаёт доставку, рассчитывает стоимость по типу транспорта и позволяет последовательно менять статус.</p></article>
+<article class="card"><div class="number">03 — ROUTES</div><h3>Маршруты</h3><p>Сравнивает варианты пути по двум критериям: минимальная дистанция или минимальное время.</p></article>
+</div>
+<div class="callout" style="margin-top:16px"><strong>Главная идея:</strong> интерфейс обращается к Flask-маршрутам, а бизнес-операции передаются фасаду. Внутри фасад использует отдельные классы, каждый из которых решает свою задачу.</div>
+</section>
+<section class="section reveal" id="architecture">
+<div class="section-head"><div><div class="kicker">02 / Карта проекта</div><h2>Как разделён код</h2></div></div>
+<div class="grid">
+<article class="card wide"><span class="tag">Точка входа</span><h3>app.py</h3><p>Создаёт Flask-приложение, инициализирует базу, обрабатывает HTTP-запросы и вызывает методы фасада.</p></article>
+<article class="card wide"><span class="tag">Бизнес-логика</span><h3>patterns/</h3><p>Содержит классы паттернов: база данных, команды склада, уведомления, фабрики доставки, стратегии маршрутов и состояния отправления.</p></article>
+<article class="card wide"><span class="tag">Представление</span><h3>templates/</h3><p>HTML-шаблоны Jinja2 для панели, склада, отправлений и планировщика маршрутов. base.html задаёт общий каркас.</p></article>
+<article class="card wide"><span class="tag">Ресурсы</span><h3>static/</h3><p>CSS, JavaScript и SVG-иконки. Отвечают за внешний вид, обновление данных и графические элементы интерфейса.</p></article>
+<article class="card full"><span class="tag">Проверка</span><h3>test_app.py</h3><p>Проверяет доступность страниц и API, корректность перемещения товара, жизненный цикл отправления и расчёт тестового маршрута.</p></article>
+</div>
+<div class="flow"><div class="node">Пользователь</div><span class="arrow">→</span><div class="node">Flask route · app.py</div><span class="arrow">→</span><div class="node">LogisticsFacade</div><span class="arrow">→</span><div class="node">Паттерны + SQLite</div><span class="arrow">→</span><div class="node">Ответ / обновлённые данные</div></div>
+</section>
+<section class="section reveal" id="patterns">
+<div class="section-head"><div><div class="kicker">03 / Design patterns</div><h2>Паттерны в реальном коде</h2></div><p class="muted">Выбери карточку, чтобы разобрать реализацию.</p></div>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-tab="facade">Facade</button><button class="tab" role="tab" aria-selected="false" data-tab="singleton">Singleton</button><button class="tab" role="tab" aria-selected="false" data-tab="command">Command</button><button class="tab" role="tab" aria-selected="false" data-tab="observer">Observer</button><button class="tab" role="tab" aria-selected="false" data-tab="factory">Factory</button><button class="tab" role="tab" aria-selected="false" data-tab="strategy">Strategy</button><button class="tab" role="tab" aria-selected="false" data-tab="state">State</button>
+</div>
+<div class="tabpane active" id="pane-facade"><div class="grid"><article class="card wide"><div class="number">PATTERN 01</div><h3>Facade — единая точка входа</h3><p>Фасад скрывает взаимодействие нескольких подсистем. app.py не обязан знать, как именно выполняется складская операция или создаётся отправление.</p><p style="margin-top:12px"><span class="tag">patterns/facade.py</span><span class="tag">LogisticsFacade</span></p></article><article class="card wide"><h3>Что происходит</h3><p>Фасад подбирает нужную команду, запускает её, рассчитывает маршрут или тип доставки и записывает событие. Снаружи вызывается один понятный метод.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/facade.py · сокращённый фрагмент</span><button class="copy">Копировать</button></div><pre><code>class LogisticsFacade:
+    def __init__(self):
+        self.db = Database()
+        self.events = EventPublisher()
+        self.events.subscribe(AuditObserver())
+
+    def advance(self, id):
+        with self.db.connect() as c:
+            row = c.execute(
+                'SELECT status FROM shipments WHERE id=?', (id,)
+            ).fetchone()
+            status = ShipmentState().advance(row['status'])
+            c.execute(
+                'UPDATE shipments SET status=? WHERE id=?',
+                (status, id)
+            )</code></pre></div><p class="explain">В примере показана общая роль фасада: он связывает работу базы, состояния отправления и журнала событий. Проверка существования отправления в полном методе выполняется до обновления.</p></div>
+<div class="tabpane" id="pane-singleton"><div class="grid"><article class="card wide"><div class="number">PATTERN 02</div><h3>Singleton — один экземпляр базы</h3><p>Класс Database хранит ссылку на созданный объект в атрибуте _instance. При следующих вызовах возвращается тот же экземпляр.</p></article><article class="card wide"><h3>Зачем здесь</h3><p>Общие настройки подключения и путь к SQLite-файлу сосредоточены в одном объекте. Метод connect при этом открывает отдельное соединение для операции.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/singleton.py</span><button class="copy">Копировать</button></div><pre><code>class Database:
+    _instance = None
+
+    def __new__(cls):
+        if cls._instance is None:
+            cls._instance = super().__new__(cls)
+            cls._instance.path = Path(__file__).resolve().parents[1] / 'logistics.db'
+        return cls._instance
+
+    def connect(self):
+        c = sqlite3.connect(self.path, timeout=15)
+        c.row_factory = sqlite3.Row
+        c.execute('PRAGMA foreign_keys=ON')
+        return c</code></pre></div><p class="explain">Важно: Singleton относится к объекту Database, а не к самому SQLite-соединению. Метод connect каждый раз создаёт новое соединение.</p></div>
+<div class="tabpane" id="pane-command"><div class="grid"><article class="card wide"><div class="number">PATTERN 03</div><h3>Command — операция как объект</h3><p>Каждое действие со складом представлено отдельным классом с методом execute: Receive, Dispatch или Transfer.</p></article><article class="card wide"><h3>Польза</h3><p>Фасад выбирает команду по типу операции, а детали изменения остатков находятся внутри соответствующего класса. Новую операцию можно добавить отдельной командой.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/command.py</span><button class="copy">Копировать</button></div><pre><code>class Dispatch(Receive):
+    def execute(self, c):
+        result = c.execute(
+            'UPDATE stock SET qty=qty-? '
+            'WHERE warehouse=? AND product=? AND qty>=?',
+            (self.q, self.w, self.p, self.q)
+        )
+        if result.rowcount != 1:
+            raise ValueError('Insufficient stock')
+
+class Transfer(Receive):
+    def execute(self, c):
+        if self.w == self.target:
+            raise ValueError('Choose different warehouses')
+        Dispatch(self.w, self.p, self.q).execute(c)
+        Receive(self.target, self.p, self.q).execute(c)</code></pre></div><p class="explain">Transfer использует две команды: сначала списывает товар со склада-источника, затем добавляет его на склад-получатель. Если остатка недостаточно, списание завершается ошибкой.</p></div>
+<div class="tabpane" id="pane-observer"><div class="grid"><article class="card wide"><div class="number">PATTERN 04</div><h3>Observer — оповещение о событиях</h3><p>EventPublisher хранит список наблюдателей и вызывает update у каждого при появлении события.</p></article><article class="card wide"><h3>В проекте</h3><p>AuditObserver записывает сообщение в таблицу events. Поэтому складские операции и изменения статусов попадают в журнал активности.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/observer.py</span><button class="copy">Копировать</button></div><pre><code>class EventPublisher:
+    def __init__(self):
+        self.observers = []
+
+    def subscribe(self, observer):
+        self.observers.append(observer)
+
+    def notify(self, connection, message):
+        for observer in self.observers:
+            observer.update(connection, message)
+
+class AuditObserver:
+    def update(self, connection, message):
+        connection.execute(
+            'INSERT INTO events(message) VALUES (?)',
+            (message,)
+        )</code></pre></div><p class="explain">Связь слабая: издатель знает общий интерфейс update, но не обязан знать внутреннее устройство конкретного наблюдателя.</p></div>
+<div class="tabpane" id="pane-factory"><div class="grid"><article class="card wide"><div class="number">PATTERN 05</div><h3>Factory Method — создание доставки</h3><p>RoadCreator и AirCreator создают разные объекты доставки через общий метод create.</p></article><article class="card wide"><h3>Зачем здесь</h3><p>Фасад выбирает фабрику по выбранному режиму, а расчёт стоимости получает из созданного объекта через его rate.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/factory.py</span><button class="copy">Копировать</button></div><pre><code>class RoadCreator(DeliveryCreator):
+    def create(self):
+        return RoadDelivery()
+
+class AirCreator(DeliveryCreator):
+    def create(self):
+        return AirDelivery()
+
+class RoadDelivery:
+    name = 'Road'
+    rate = 0.8
+
+class AirDelivery:
+    name = 'Air'
+    rate = 2.5</code></pre></div><p class="explain">Фабрики отделяют выбор и создание объекта от кода, который использует доставку. В демонстрации тарифы заданы условными коэффициентами.</p></div>
+<div class="tabpane" id="pane-strategy"><div class="grid"><article class="card wide"><div class="number">PATTERN 06</div><h3>Strategy — смена алгоритма</h3><p>RoutePlanner получает стратегию: Shortest или Fastest. Первая сравнивает рёбра по расстоянию, вторая — по времени.</p></article><article class="card wide"><h3>Один планировщик</h3><p>Алгоритм поиска пути остаётся общим, а критерий стоимости задаётся объектом стратегии через index.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/strategy.py</span><button class="copy">Копировать</button></div><pre><code>class Shortest:
+    index = 0
+
+class Fastest:
+    index = 1
+
+class RoutePlanner:
+    def __init__(self, strategy):
+        self.strategy = strategy
+
+    def plan(self, start, end):
+        # поиск пути с приоритетом выбранного критерия
+        # (distance, time)[self.strategy.index]
+        ...</code></pre></div><p class="explain">В полном коде используется очередь с приоритетом heapq. Граф — демонстрационная модель городов и связей, а не дорожные данные в реальном времени.</p></div>
+<div class="tabpane" id="pane-state"><div class="grid"><article class="card wide"><div class="number">PATTERN 07</div><h3>State — жизненный цикл отправления</h3><p>Статус определяет, какой следующий статус допустим. Для состояний Pending, Packed, InTransit и Delivered заданы переходы.</p></article><article class="card wide"><h3>Последовательность</h3><p>Отправление проходит путь от ожидания до доставки. После Delivered следующий переход запрещён.</p></article></div><div class="codebox"><div class="codehead"><span>patterns/state.py</span><button class="copy">Копировать</button></div><pre><code>class Pending:
+    next_status = 'Packed'
+
+class Packed:
+    next_status = 'In transit'
+
+class InTransit:
+    next_status = 'Delivered'
+
+class Delivered:
+    next_status = None
+
+class ShipmentState:
+    def advance(self, status):
+        nxt = self.states[status]().next_status
+        if nxt is None:
+            raise ValueError('Shipment already delivered')
+        return nxt</code></pre></div><p class="explain">Реализация использует отдельные классы состояний и общий переходник ShipmentState. Это упрощённая учебная форма State: состояние задаёт следующий допустимый шаг.</p></div>
+</section>
+<section class="section reveal" id="flow">
+<div class="section-head"><div><div class="kicker">04 / Практический сценарий</div><h2>Что происходит при создании отправления</h2></div></div>
+<div class="timeline">
+<div class="step"><h3>Пользователь отправляет форму</h3><p>В shipments.html выбирает города, тип доставки и критерий маршрута.</p></div>
+<div class="step"><h3>Flask принимает POST /shipment</h3><p>Функция shipment() в app.py читает поля формы и вызывает service.shipment(...).</p></div>
+<div class="step"><h3>Facade координирует работу</h3><p>LogisticsFacade выбирает фабрику Road или Air и создаёт объект доставки.</p></div>
+<div class="step"><h3>Strategy рассчитывает путь</h3><p>RoutePlanner получает Shortest или Fastest и находит путь в графе городов.</p></div>
+<div class="step"><h3>SQLite сохраняет отправление</h3><p>В таблицу shipments записываются маршрут, расстояние, время, стоимость и начальный статус Pending.</p></div>
+<div class="step"><h3>Observer записывает событие</h3><p>Издатель уведомляет AuditObserver, который добавляет сообщение в таблицу events.</p></div>
+</div>
+<div class="callout"><strong>Как показать на защите:</strong> откройте раздел Shipments, создайте тестовую отправку, затем продемонстрируйте смену статуса кнопкой Next status. После этого объясните, какие классы участвовали в операции.</div>
+</section>
+<section class="section reveal" id="conclusion">
+<div class="section-head"><div><div class="kicker">05 / Результат</div><h2>Что демонстрирует проект</h2></div></div>
+<div class="grid">
+<article class="card wide"><h3>Разделение ответственности</h3><p>Flask отвечает за запросы и страницы, фасад координирует сценарии, а паттерны изолируют отдельные решения.</p></article>
+<article class="card wide"><h3>Расширяемость</h3><p>Можно добавить новую команду склада, фабрику транспорта, стратегию маршрута или наблюдателя, не переписывая всё приложение.</p></article>
+<article class="card full"><h3>Ограничения демонстрации</h3><p>Маршруты и время условные; граф не является картой реальных дорог. Стоимость рассчитывается по демонстрационным коэффициентам. Приложение предназначено для показа принципов проектирования, а не для реального управления логистикой.</p></article>
+</div>
+<p class="muted" style="margin-top:25px">Итог: LogiFlow показывает, как паттерны проектирования помогают разделять обязанности между компонентами и делать код понятнее для сопровождения.</p>
+</section>
+<footer class="footer">LOGIFLOW / SOFTWARE DESIGN PATTERNS<br><span class="small">Учебный материал по исходному коду репозитория Lu-Inf/my-project · Ветка main</span></footer>
+</main>
+<script>
+const progress=document.getElementById('progress');
+function updateProgress(){const max=document.documentElement.scrollHeight-innerHeight;progress.style.width=(max>0?scrollY/max*100:0)+'%'}
+addEventListener('scroll',updateProgress,{passive:true});updateProgress();
+const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});
+document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab))}));
+document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.closest('.codebox').querySelector('code').innerText;try{await navigator.clipboard.writeText(code);btn.textContent='Скопировано';setTimeout(()=>btn.textContent='Копировать',1300)}catch(e){btn.textContent='Выделите код вручную'}}));
+</script>
+</body></html>

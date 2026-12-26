@@ -167,6 +167,97 @@ class ShipmentState:
 </div>
 <div class="callout"><strong>Как показать на защите:</strong> откройте раздел Shipments, создайте тестовую отправку, затем продемонстрируйте смену статуса кнопкой Next status. После этого объясните, какие классы участвовали в операции.</div>
 </section>
+
+<section class="section reveal" id="internals">
+<div class="section-head"><div><div class="kicker">04 / Внутреннее устройство</div><h2>От HTTP-запроса до базы данных</h2></div><p class="muted">Разбор реальных функций из app.py.</p></div>
+<div class="callout"><strong>Главный принцип архитектуры:</strong> app.py отвечает за HTTP и данные формы; LogisticsFacade управляет сценарием; классы из patterns/ выполняют конкретную работу; SQLite хранит результат.</div>
+<div class="grid" style="margin-top:16px">
+<article class="card full"><h3>Слои приложения</h3><div class="flow"><div class="node">Browser / HTML form</div><span class="arrow">→</span><div class="node">Flask route</div><span class="arrow">→</span><div class="node">LogisticsFacade</div><span class="arrow">→</span><div class="node">Pattern classes</div><span class="arrow">→</span><div class="node">SQLite</div></div><p>Ответ возвращается обратно: Flask перенаправляет пользователя на страницу или отдаёт JSON для API.</p></article>
+<article class="card wide"><span class="tag">app.py · инициализация</span><h3>Создание приложения</h3><p>Flask создаёт веб-приложение. Затем создаётся один объект LogisticsFacade, через который маршруты вызывают бизнес-логику.</p><div class="codebox"><div class="codehead"><span>app.py</span><button class="copy">Копировать</button></div><pre><code>app = Flask(__name__)
+app.secret_key = token_hex(32)
+service = LogisticsFacade()</code></pre></div></article>
+<article class="card wide"><span class="tag">app.py · index()</span><h3>Отображение страниц</h3><p>Маршрут принимает имя страницы, проверяет его по белому списку, получает данные из базы и передаёт их в Jinja2-шаблон.</p><div class="codebox"><div class="codehead"><span>app.py</span><button class="copy">Копировать</button></div><pre><code>@app.get('/')
+@app.get('/&lt;page&gt;')
+def index(page='dashboard'):
+    if page not in ['dashboard','inventory',
+                    'shipments','routes']:
+        return 'Not found', 404
+    return render_template(
+        page + '.html',
+        page=page, cities=sorted(GRAPH), **data()
+    )</code></pre></div></article>
+<article class="card wide"><span class="tag">app.py · data()</span><h3>Подготовка данных</h3><p>Функция выполняет SQL-запросы к таблицам складов, товаров, остатков, отправлений и событий. Результаты преобразуются в словари, удобные для шаблонов.</p></article>
+<article class="card wide"><span class="tag">app.py · /api/status</span><h3>JSON API</h3><p>Возвращает актуальные данные в формате JSON. Это отдельный интерфейс для клиентского JavaScript или внешнего потребителя данных.</p><div class="codebox"><div class="codehead"><span>app.py</span><button class="copy">Копировать</button></div><pre><code>@app.get('/api/status')
+def status():
+    return jsonify(data())</code></pre></div></article>
+</div>
+</section>
+<section class="section reveal" id="scenarios">
+<div class="section-head"><div><div class="kicker">05 / Три сценария</div><h2>Как работает логика приложения</h2></div></div>
+<div class="tabs" role="tablist">
+<button class="tab" role="tab" aria-selected="true" data-tab="stockflow">Склад</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="shipmentflow">Отправление</button>
+<button class="tab" role="tab" aria-selected="false" data-tab="routeflow">Маршрут</button>
+</div>
+<div class="tabpane active" id="pane-stockflow">
+<div class="flow"><div class="node">POST /operation</div><span class="arrow">→</span><div class="node">operation()</div><span class="arrow">→</span><div class="node">service.operation()</div><span class="arrow">→</span><div class="node">Command.execute()</div><span class="arrow">→</span><div class="node">SQLite + Observer</div></div>
+<div class="grid"><article class="card wide"><h3>1. Приём формы</h3><p>Форма inventory.html отправляет тип операции, склад, товар, количество и целевой склад. Flask получает поля через request.form и преобразует идентификаторы в числа.</p></article><article class="card wide"><h3>2. Проверка и выполнение</h3><p>Фасад запрещает количество меньше или равное нулю, начинает транзакцию и выбирает Receive, Dispatch или Transfer. Команда выполняет SQL-изменение.</p></article><article class="card full"><h3>3. Журналирование</h3><p>После выполнения команды фасад вызывает events.notify(). AuditObserver добавляет описание операции в таблицу events. Затем пользователь перенаправляется обратно на страницу склада.</p></article></div>
+<div class="codebox"><div class="codehead"><span>app.py → patterns/facade.py · связка вызовов</span><button class="copy">Копировать</button></div><pre><code>@app.post('/operation')
+def operation():
+    try:
+        f = request.form
+        service.operation(
+            f['kind'], int(f['warehouse']),
+            int(f['product']), int(f['qty']),
+            int(f['target'])
+        )
+        flash('Stock updated')
+    except (ValueError, KeyError, sqlite3.IntegrityError) as e:
+        flash(str(e))
+    return redirect(url_for('index', page='inventory'))</code></pre></div>
+<p class="explain">Здесь важно объяснить разделение: маршрут знает о форме и HTTP, но не содержит SQL-логику списания или перемещения. Эту работу выполняют команды.</p>
+</div>
+<div class="tabpane" id="pane-shipmentflow">
+<div class="flow"><div class="node">POST /shipment</div><span class="arrow">→</span><div class="node">shipment()</div><span class="arrow">→</span><div class="node">Facade.shipment()</div><span class="arrow">→</span><div class="node">Factory + Strategy</div><span class="arrow">→</span><div class="node">INSERT shipment</div></div>
+<div class="grid"><article class="card wide"><h3>1. Получение параметров</h3><p>Flask считывает города, способ доставки и стратегию маршрута из формы. Фасаду передаются уже выбранные параметры.</p></article><article class="card wide"><h3>2. Создание транспорта</h3><p>RoadCreator или AirCreator создаёт объект доставки. Его атрибуты name и rate используются при сохранении отправления и расчёте стоимости.</p></article><article class="card full"><h3>3. Расчёт и сохранение</h3><p>RoutePlanner получает Shortest или Fastest. После вычисления пути фасад сохраняет города, маршрут, расстояние, время, стоимость и статус Pending. Затем Observer записывает событие о создании отправления.</p></article></div>
+<div class="codebox"><div class="codehead"><span>patterns/facade.py · создание отправления</span><button class="copy">Копировать</button></div><pre><code>delivery = {'Road': RoadCreator,
+            'Air': AirCreator}[mode]().create()
+
+route, km, h = RoutePlanner(
+    {'shortest': Shortest,
+     'fastest': Fastest}[strategy]()
+).plan(start, end)
+
+cost = round(km * delivery.rate, 2)</code></pre></div>
+<p class="explain">Стоимость здесь демонстрационная: расстояние умножается на условный тариф выбранного транспорта. Это не интеграция с реальными перевозчиками.</p>
+</div>
+<div class="tabpane" id="pane-routeflow">
+<div class="flow"><div class="node">GET /api/route</div><span class="arrow">→</span><div class="node">route()</div><span class="arrow">→</span><div class="node">RoutePlanner</div><span class="arrow">→</span><div class="node">heapq</div><span class="arrow">→</span><div class="node">JSON result</div></div>
+<div class="grid"><article class="card wide"><h3>1. Граф городов</h3><p>GRAPH хранит соседние города и пары значений: расстояние в километрах и условное время в часах. При инициализации рёбра добавляются в обоих направлениях.</p></article><article class="card wide"><h3>2. Критерий стратегии</h3><p>Shortest выбирает расстояние (индекс 0), Fastest — время (индекс 1). Очередь heapq извлекает маршрут с наименьшей суммой выбранного критерия.</p></article><article class="card full"><h3>3. Ответ API</h3><p>Если путь найден, сервер возвращает JSON с route, km и hours. Если города некорректны или путь не найден, возвращается ошибка с HTTP-статусом 400.</p></article></div>
+<div class="codebox"><div class="codehead"><span>app.py · API маршрутов</span><button class="copy">Копировать</button></div><pre><code>@app.get('/api/route')
+def route():
+    try:
+        path, km, h = RoutePlanner(
+            {'shortest': Shortest,
+             'fastest': Fastest}[request.args['strategy']]()
+        ).plan(request.args['origin'],
+               request.args['destination'])
+        return jsonify(route=path, km=km, hours=h)
+    except (ValueError, KeyError) as e:
+        return jsonify(error=str(e)), 400</code></pre></div>
+<p class="explain">Алгоритм похож на поиск Дейкстры с приоритетной очередью. Поскольку граф учебный и содержит заранее заданные связи, результат не учитывает пробки, реальные дороги или расписания.</p>
+</div>
+</section>
+<section class="section reveal" id="testing">
+<div class="section-head"><div><div class="kicker">06 / Проверка</div><h2>Как тестируется проект</h2></div></div>
+<div class="grid">
+<article class="card"><div class="number">TEST 01</div><h3>Страницы и API</h3><p>Проверяется, что главная страница, склад, отправления, маршруты и /api/status возвращают HTTP 200.</p></article>
+<article class="card"><div class="number">TEST 02</div><h3>Перемещение товара</h3><p>Тест проверяет увеличение остатка на целевом складе и отказ при попытке переместить больше доступного количества.</p></article>
+<article class="card"><div class="number">TEST 03</div><h3>Жизненный цикл</h3><p>Проверяется создание отправления, три перехода статуса и запрет перехода после Delivered.</p></article>
+<article class="card full"><div class="number">TEST 04</div><h3>Расчёт маршрута</h3><p>Для маршрута Almaty → Astana при стратегии fastest тест ожидает 14 часов. Тесты используют временную SQLite-базу, чтобы не изменять обычные данные приложения.</p></article>
+</div>
+<div class="callout"><strong>Команда запуска тестов:</strong><div class="codebox"><div class="codehead"><span>Terminal</span><button class="copy">Копировать</button></div><pre><code>python -m unittest test_app.py -v</code></pre></div>Запускай её из корневой папки проекта, где находится app.py.</div>
+</section>
 <section class="section reveal" id="conclusion">
 <div class="section-head"><div><div class="kicker">05 / Результат</div><h2>Что демонстрирует проект</h2></div></div>
 <div class="grid">

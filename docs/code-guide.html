@@ -212,7 +212,7 @@ def operation():
             int(f['target'])
         )
         flash('Stock updated')
-    except (ValueError, KeyError, sqlite3.IntegrityError) as e:
+    except (ValueError, KeyError, __import__('sqlite3').IntegrityError) as e:
         flash(str(e))
     return redirect(url_for('index', page='inventory'))</code></pre></div>
 <p class="explain">Здесь важно объяснить разделение: маршрут знает о форме и HTTP, но не содержит SQL-логику списания или перемещения. Эту работу выполняют команды.</p>
@@ -275,7 +275,7 @@ function updateProgress(){const max=document.documentElement.scrollHeight-innerH
 addEventListener('scroll',updateProgress,{passive:true});updateProgress();
 const observer=new IntersectionObserver(entries=>entries.forEach(e=>{if(e.isIntersecting){e.target.classList.add('visible');observer.unobserve(e.target)}}),{threshold:.08});
 document.querySelectorAll('.reveal').forEach(el=>observer.observe(el));
-document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));document.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab))}));
+document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{const section=btn.closest('.section');section.querySelectorAll('.tab').forEach(b=>b.setAttribute('aria-selected',String(b===btn)));section.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.id==='pane-'+btn.dataset.tab))}));
 document.querySelectorAll('.copy').forEach(btn=>btn.addEventListener('click',async()=>{const code=btn.closest('.codebox').querySelector('code').innerText;try{await navigator.clipboard.writeText(code);btn.textContent='Скопировано';setTimeout(()=>btn.textContent='Копировать',1300)}catch(e){btn.textContent='Выделите код вручную'}}));
 </script>
 </body></html>

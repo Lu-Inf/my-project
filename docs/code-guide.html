@@ -290,7 +290,7 @@ class ShipmentState:
 <div class="step"><h3>SQLite сохраняет отправление</h3><p>В таблицу shipments записываются маршрут, расстояние, время, стоимость и начальный статус Pending.</p></div>
 <div class="step"><h3>Observer записывает событие</h3><p>Издатель уведомляет AuditObserver, который добавляет сообщение в таблицу events.</p></div>
 </div>
-<div class="callout"><strong>Как показать на защите:</strong> откройте раздел Shipments, создайте тестовую отправку, затем продемонстрируйте смену статуса кнопкой Next status. После этого объясните, какие классы участвовали в операции.</div>
+<div class="callout"><strong>Связь с паттернами:</strong> создание отправления задействует Factory Method для выбора типа доставки и Strategy для расчёта маршрута. Последующее изменение статуса демонстрирует State, а запись события — Observer. Таким образом, один пользовательский сценарий объединяет несколько независимых компонентов приложения.</div>
 </section>
 
 <section class="section reveal" id="internals">
@@ -385,7 +385,7 @@ def route():
 </section>
 
 <section class="section reveal" id="defense">
-<div class="section-head"><div><div class="kicker">07 / Подготовка к защите</div><h2>Связи между классами</h2></div><p class="muted">Схема и короткие ответы на вопросы комиссии.</p></div>
+<div class="section-head"><div><div class="kicker">07 / Архитектурный разбор</div><h2>Связи между классами</h2></div><p class="muted">Распределение ответственности и взаимодействие компонентов.</p></div>
 <div class="callout"><strong>Центральный класс — LogisticsFacade.</strong> Он не заменяет паттерны, а координирует их совместную работу. Вызовы из app.py проходят через фасад, после чего тот обращается к нужным объектам.</div>
 <div class="grid" style="margin-top:16px">
 <article class="card full"><h3>Карта взаимодействия</h3>
@@ -401,19 +401,19 @@ def route():
 <article class="card wide"><h3>Поток складской операции</h3><p>HTTP POST /operation → operation() → LogisticsFacade.operation() → Receive / Dispatch / Transfer → EventPublisher.notify() → AuditObserver.update() → SQLite.</p></article>
 <article class="card wide"><h3>Поток создания отправления</h3><p>HTTP POST /shipment → shipment() → LogisticsFacade.shipment() → фабрика транспорта + RoutePlanner со стратегией → INSERT в shipments → запись события.</p></article>
 </div>
-<div class="section-head" style="margin-top:42px"><div><div class="kicker">Вопросы комиссии</div><h2>Короткие ответы</h2></div></div>
+<div class="section-head" style="margin-top:42px"><div><div class="kicker">Особенности реализации</div><h2>Почему выбраны эти решения</h2></div></div>
 <div class="grid">
-<article class="card wide"><h3>Почему здесь Facade?</h3><p>Чтобы маршруты Flask не управляли напрямую базой, командами, фабриками и событиями. Внешний слой вызывает понятные методы фасада.</p></article>
-<article class="card wide"><h3>Singleton гарантирует одно подключение?</h3><p>Нет. Он гарантирует один экземпляр Database. Метод connect() каждый раз создаёт новое SQLite-соединение — это важно различать.</p></article>
-<article class="card wide"><h3>Почему Command удобнее обычных if?</h3><p>Каждая складская операция изолирована в отдельном объекте с execute(). Так проще добавлять и проверять новые действия.</p></article>
-<article class="card wide"><h3>Что даёт Observer?</h3><p>Отделяет возникновение события от реакции на него. Сейчас AuditObserver ведёт журнал, а позже можно добавить другие наблюдатели.</p></article>
-<article class="card wide"><h3>Чем Factory отличается от Strategy?</h3><p>Фабрика отвечает за создание объекта доставки. Стратегия отвечает за выбор способа расчёта маршрута. Это разные задачи.</p></article>
-<article class="card wide"><h3>State здесь полноценный?</h3><p>Это компактная учебная реализация: отдельные классы задают следующий статус, а ShipmentState выполняет переход. В более развитой версии поведение каждого состояния можно вынести в методы.</p></article>
+<article class="card wide"><h3>Роль Facade</h3><p>Маршруты Flask не управляют напрямую базой, командами, фабриками и событиями. Они вызывают методы фасада, который координирует соответствующие подсистемы.</p></article>
+<article class="card wide"><h3>Границы Singleton</h3><p>Паттерн гарантирует один экземпляр Database, но не одно постоянное подключение. Метод connect() каждый раз создаёт новое SQLite-соединение.</p></article>
+<article class="card wide"><h3>Применение Command</h3><p>Каждая складская операция изолирована в отдельном объекте с методом execute(). Это разделяет реализацию действий и упрощает добавление новых операций.</p></article>
+<article class="card wide"><h3>Назначение Observer</h3><p>Паттерн отделяет возникновение события от реакции на него. В текущей реализации AuditObserver записывает события в журнал.</p></article>
+<article class="card wide"><h3>Различие Factory Method и Strategy</h3><p>Factory Method отвечает за создание объекта доставки, а Strategy — за выбор критерия расчёта маршрута. Паттерны решают разные задачи.</p></article>
+<article class="card wide"><h3>Особенности State</h3><p>Использована компактная учебная реализация: отдельные классы задают следующий статус, а ShipmentState выполняет переход. Логику поведения каждого состояния можно расширить в дальнейшем.</p></article>
 </div>
-<div class="callout" style="margin-top:18px"><strong>Честное замечание по реализации:</strong> паттерны показаны в учебном масштабе. Например, классы Shortest и Fastest задают индекс критерия, а общий RoutePlanner выполняет поиск; классы состояний задают следующий статус. На защите лучше объяснять именно эту фактическую реализацию, не приписывая ей функции, которых в коде нет.</div>
-<div class="section-head" style="margin-top:42px"><div><div class="kicker">Перед демонстрацией</div><h2>Чек-лист устной защиты</h2></div></div>
+<div class="callout" style="margin-top:18px"><strong>Ограничения реализации:</strong> паттерны представлены в упрощённом учебном виде. Классы Shortest и Fastest задают индекс критерия, тогда как поиск выполняет общий RoutePlanner. Классы состояний определяют следующий статус, а переход выполняет ShipmentState. Эти особенности отражают фактическую структуру исходного кода.</div>
+<div class="section-head" style="margin-top:42px"><div><div class="kicker">Состав функциональной проверки</div><h2>Проверяемые сценарии</h2></div></div>
 <div class="grid">
-<article class="card full"><p>1. Открыть app.py и показать, где создаётся LogisticsFacade.</p><p>2. Открыть patterns/facade.py и показать, как фасад связывает подсистемы.</p><p>3. Продемонстрировать одну складскую операцию и назвать используемую команду.</p><p>4. Создать отправление и показать совместную работу Factory Method и Strategy.</p><p>5. Изменить статус отправления и объяснить переходы State.</p><p>6. Открыть журнал событий и показать результат Observer.</p><p>7. Запустить тесты командой <code>python -m unittest test_app.py -v</code>.</p></article>
+<article class="card full"><p><strong>Инициализация:</strong> создание LogisticsFacade при запуске Flask-приложения.</p><p><strong>Складская операция:</strong> выполнение Receive, Dispatch или Transfer и фиксация события через Observer.</p><p><strong>Создание отправления:</strong> выбор фабрики транспорта, расчёт маршрута стратегией и сохранение результата.</p><p><strong>Изменение статуса:</strong> проверка допустимых переходов, реализованных через ShipmentState.</p><p><strong>Журнал событий:</strong> проверка записи действий в таблицу events.</p><p><strong>Автоматизированные тесты:</strong> запуск набора проверок командой <code>python -m unittest test_app.py -v</code>.</p></article>
 </div>
 </section>
 

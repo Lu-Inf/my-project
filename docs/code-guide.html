@@ -11,7 +11,7 @@
 </head>
 <body>
 <div class="progress" id="progress"></div>
-<header class="top"><nav class="nav"><a class="brand" href="#top">LOGI<span>FLOW</span> / CODE GUIDE</a><div class="navlinks"><a href="#overview">Проект</a><a href="#architecture">Архитектура</a><a href="#patterns">Паттерны</a><a href="#flow">Сценарий</a><a href="#conclusion">Итог</a></div></nav></header>
+<header class="top"><nav class="nav"><a class="brand" href="#top">LOGI<span>FLOW</span> / CODE GUIDE</a><div class="navlinks"><a href="#overview">Проект</a><a href="#architecture">Архитектура</a><a href="#patterns">Паттерны</a><a href="#flow">Сценарий</a><a href="#defense">Защита</a><a href="#conclusion">Итог</a></div></nav></header>
 <main id="top" class="wrap">
 <section class="hero">
 <div class="orb"></div><div class="eyebrow">Software design patterns · project walkthrough</div>
@@ -258,6 +258,40 @@ def route():
 </div>
 <div class="callout"><strong>Команда запуска тестов:</strong><div class="codebox"><div class="codehead"><span>Terminal</span><button class="copy">Копировать</button></div><pre><code>python -m unittest test_app.py -v</code></pre></div>Запускай её из корневой папки проекта, где находится app.py.</div>
 </section>
+
+<section class="section reveal" id="defense">
+<div class="section-head"><div><div class="kicker">07 / Подготовка к защите</div><h2>Связи между классами</h2></div><p class="muted">Схема и короткие ответы на вопросы комиссии.</p></div>
+<div class="callout"><strong>Центральный класс — LogisticsFacade.</strong> Он не заменяет паттерны, а координирует их совместную работу. Вызовы из app.py проходят через фасад, после чего тот обращается к нужным объектам.</div>
+<div class="grid" style="margin-top:16px">
+<article class="card full"><h3>Карта взаимодействия</h3>
+<div class="flow"><div class="node">app.py<br><span class="small">Flask routes</span></div><span class="arrow">→</span><div class="node" style="border-color:var(--cyan)">LogisticsFacade</div></div>
+<div class="grid">
+<article class="card"><span class="tag">Создание и хранение</span><h3>Database</h3><p>Singleton: один экземпляр Database хранит путь к SQLite. connect() открывает отдельное соединение для операции.</p></article>
+<article class="card"><span class="tag">Склад</span><h3>Receive / Dispatch / Transfer</h3><p>Command: фасад выбирает команду по kind, а команда выполняет изменение остатков.</p></article>
+<article class="card"><span class="tag">События</span><h3>EventPublisher → AuditObserver</h3><p>Observer: фасад отправляет событие, наблюдатель записывает его в таблицу events.</p></article>
+<article class="card"><span class="tag">Тип доставки</span><h3>RoadCreator / AirCreator</h3><p>Factory Method: фабрика создаёт RoadDelivery или AirDelivery с названием и тарифом.</p></article>
+<article class="card"><span class="tag">Маршрут</span><h3>RoutePlanner + Shortest / Fastest</h3><p>Strategy: алгоритм выбирает критерий поиска — расстояние или время.</p></article>
+<article class="card"><span class="tag">Статус отправления</span><h3>ShipmentState</h3><p>State: объект состояния определяет следующий допустимый статус отправления.</p></article>
+</div></article>
+<article class="card wide"><h3>Поток складской операции</h3><p>HTTP POST /operation → operation() → LogisticsFacade.operation() → Receive / Dispatch / Transfer → EventPublisher.notify() → AuditObserver.update() → SQLite.</p></article>
+<article class="card wide"><h3>Поток создания отправления</h3><p>HTTP POST /shipment → shipment() → LogisticsFacade.shipment() → фабрика транспорта + RoutePlanner со стратегией → INSERT в shipments → запись события.</p></article>
+</div>
+<div class="section-head" style="margin-top:42px"><div><div class="kicker">Вопросы комиссии</div><h2>Короткие ответы</h2></div></div>
+<div class="grid">
+<article class="card wide"><h3>Почему здесь Facade?</h3><p>Чтобы маршруты Flask не управляли напрямую базой, командами, фабриками и событиями. Внешний слой вызывает понятные методы фасада.</p></article>
+<article class="card wide"><h3>Singleton гарантирует одно подключение?</h3><p>Нет. Он гарантирует один экземпляр Database. Метод connect() каждый раз создаёт новое SQLite-соединение — это важно различать.</p></article>
+<article class="card wide"><h3>Почему Command удобнее обычных if?</h3><p>Каждая складская операция изолирована в отдельном объекте с execute(). Так проще добавлять и проверять новые действия.</p></article>
+<article class="card wide"><h3>Что даёт Observer?</h3><p>Отделяет возникновение события от реакции на него. Сейчас AuditObserver ведёт журнал, а позже можно добавить другие наблюдатели.</p></article>
+<article class="card wide"><h3>Чем Factory отличается от Strategy?</h3><p>Фабрика отвечает за создание объекта доставки. Стратегия отвечает за выбор способа расчёта маршрута. Это разные задачи.</p></article>
+<article class="card wide"><h3>State здесь полноценный?</h3><p>Это компактная учебная реализация: отдельные классы задают следующий статус, а ShipmentState выполняет переход. В более развитой версии поведение каждого состояния можно вынести в методы.</p></article>
+</div>
+<div class="callout" style="margin-top:18px"><strong>Честное замечание по реализации:</strong> паттерны показаны в учебном масштабе. Например, классы Shortest и Fastest задают индекс критерия, а общий RoutePlanner выполняет поиск; классы состояний задают следующий статус. На защите лучше объяснять именно эту фактическую реализацию, не приписывая ей функции, которых в коде нет.</div>
+<div class="section-head" style="margin-top:42px"><div><div class="kicker">Перед демонстрацией</div><h2>Чек-лист устной защиты</h2></div></div>
+<div class="grid">
+<article class="card full"><p>1. Открыть app.py и показать, где создаётся LogisticsFacade.</p><p>2. Открыть patterns/facade.py и показать, как фасад связывает подсистемы.</p><p>3. Продемонстрировать одну складскую операцию и назвать используемую команду.</p><p>4. Создать отправление и показать совместную работу Factory Method и Strategy.</p><p>5. Изменить статус отправления и объяснить переходы State.</p><p>6. Открыть журнал событий и показать результат Observer.</p><p>7. Запустить тесты командой <code>python -m unittest test_app.py -v</code>.</p></article>
+</div>
+</section>
+
 <section class="section reveal" id="conclusion">
 <div class="section-head"><div><div class="kicker">05 / Результат</div><h2>Что демонстрирует проект</h2></div></div>
 <div class="grid">
